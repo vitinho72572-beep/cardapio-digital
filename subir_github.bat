@@ -25,9 +25,10 @@ echo [+] Adicionando arquivos...
 git add .
 
 :: 5. Faz o Commit (salvamento local)
-echo [+] Tentando salvar (commit)...
-:: Tenta commitar. Se nao tiver nada novo, ele avisa mas nao para.
-git commit -m "Atualizacao automatica via Script V3"
+echo.
+set /p commit_msg="Escreva o que voce mudou (ou tecle Enter para padrao): "
+if "%commit_msg%"=="" set commit_msg="Atualizacao de rotina"
+git commit -m "%commit_msg%"
 
 :: 6. Garante a branch principal
 git branch -M main
