@@ -1,44 +1,54 @@
 @echo off
-chcp 65001 > nul
 setlocal
 
 :: 1. Navega para a pasta do projeto
 cd /d "c:\Users\VITORCUSTODIOBARROS\Documents\projeto tcc"
 
 echo ==========================================
-echo      AUTOMATIZADOR DE UPLOAD GITHUB
+echo   CORRETOR E ENVIADOR AUTOMATICO (V3)
 echo ==========================================
 echo.
 
-:: 2. Verifica se o git está iniciado
+:: 2. Garante que o Git iniciou
 if not exist .git (
-    echo [!] Repositorio nao iniciado. Iniciando...
+    echo [+] Iniciando git...
     git init
-    git branch -M main
 )
 
-:: 3. Verifica se o remote (link) existe
-git remote get-url origin >nul 2>&1
-if %errorlevel% neq 0 (
-    echo [!] Nenhum link do GitHub configurado.
-    echo Crie um repositorio vazio no site do GitHub e copie o link HTTPS.
-    set /p remote_url="Cole o link do repositorio GitHub aqui: "
-    git remote add origin %remote_url%
-)
+:: 3. CORRECAO DO LINK (Limpa config antiga e poe a certa)
+echo [+] Configurando link do repositorio...
+git remote remove origin >nul 2>&1
+git remote add origin https://github.com/vitinho72572-beep/cardapio-digital.git
 
-:: 4. Adiciona arquivos e faz o commit
+:: 4. Adiciona arquivos
 echo [+] Adicionando arquivos...
 git add .
 
-set /p commit_msg="Digite a mensagem do commit (ou pressione Enter para padrao): "
-if "%commit_msg%"=="" set commit_msg="Atualizacao automatica %date% %time%"
+:: 5. Faz o Commit (salvamento local)
+echo [+] Tentando salvar (commit)...
+:: Tenta commitar. Se nao tiver nada novo, ele avisa mas nao para.
+git commit -m "Atualizacao automatica via Script V3"
 
-git commit -m "%commit_msg%"
+:: 6. Garante a branch principal
+git branch -M main
 
-:: 5. Envia para o GitHub
-echo [+] Enviando para o GitHub...
+:: 7. Envia para o GitHub (PUSH)
+echo.
+echo [+] ENVIANDO PARA O GITHUB...
+echo     (Se pedir login, uma janela ira abrir)
+echo.
 git push -u origin main
 
+:: 8. Verificacao Final
+if %errorlevel% equ 0 (
+    echo.
+    echo [SUCESSO] Seus arquivos foram enviados!
+    echo           Verifique no site: https://github.com/vitinho72572-beep/cardapio-digital
+) else (
+    echo.
+    echo [ERRO] O envio falhou.
+    echo        Leia a mensagem em vermelho acima.
+)
+
 echo.
-echo [OK] Processo finalizado! Pode fechar esta janela.
 pause
