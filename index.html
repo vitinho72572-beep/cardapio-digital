@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0c0a1a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="CyberFood">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/1046/1046784.png">
+    <title>Cardápio Digital - CyberFood</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: #0c0a1a;
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(220, 38, 38, 0.2), transparent 40%),
+                radial-gradient(circle at 85% 70%, rgba(239, 68, 68, 0.2), transparent 40%);
+        }
+        .card {
+            background: rgba(22, 18, 44, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: all 0.3s ease;
+        }
+        .card:hover {
+            border-color: rgba(239, 68, 68, 0.5);
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3), 0 0 20px rgba(239, 68, 68, 0.2);
+        }
+        .category-btn.active {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white;
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 25px rgba(220, 38, 38, 0.6);
+        }
+        .category-btn {
+            background: rgba(22, 18, 44, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        .category-btn:hover {
+            background-color: #dc2626;
+            border-color: #dc2626;
+        }
+        .welcome-card {
+            background: linear-gradient(135deg, rgba(220, 38, 38, 0.15) 0%, rgba(239, 68, 68, 0.1) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .character-img {
+            height: 100%;
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            opacity: 0.4;
+            object-fit: contain;
+            object-position: bottom right;
+            mask-image: linear-gradient(to left, black 40%, transparent 100%);
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+    </style>
+</head>
+<body class="text-neutral-200 min-h-screen p-0 pb-32">
+
+    <div class="flex flex-col w-full">
+
+        <main class="flex-1 p-4 sm:p-8">
+            <div class="max-w-7xl mx-auto">
+                <!-- Header -->
+                <div class="welcome-card rounded-3xl p-8 relative overflow-hidden mb-6 z-10">
+                    <div class="welcome-content relative z-10">
+                        <h1 class="text-4xl lg:text-5xl font-extrabold text-white">Bem-vindo, Vitor!</h1>
+                        <p class="text-neutral-300 mt-2 max-w-sm">O futuro da gastronomia está aqui. Explore nosso cardápio e encontre seu novo prato favorito.</p>
+                        <div class="weather-info mt-6 flex flex-col sm:flex-row gap-x-6 gap-y-2 text-xs font-semibold uppercase tracking-wider text-neutral-400">
+                            <span class="flex items-center gap-2"><i class="ph-bold ph-thermometer-cold text-red-500"></i> Outdoor Temperature 22° C</span>
+                            <span class="flex items-center gap-2"><i class="ph-bold ph-sun text-yellow-400"></i> Sunny Weather</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Categories -->
+                <aside class="bg-[#0c0a1a]/80 backdrop-blur-xl py-3 mb-8 rounded-2xl border border-white/5 shadow-lg">
+                    <div class="flex flex-nowrap gap-3 px-4 justify-center overflow-x-auto no-scrollbar">
+                        <button data-filter="all" class="category-btn active font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-4 group">
+                            <i class="ph-bold ph-sparkle text-2xl group-hover:scale-110 transition-transform"></i>
+                            <span class="hidden">Destaques</span>
+                        </button>
+                        <button data-filter="lanches" class="category-btn font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-4 group">
+                            <i class="ph-bold ph-hamburger text-2xl group-hover:scale-110 transition-transform"></i>
+                            <span class="hidden">Lanches</span>
+                        </button>
+                        <button data-filter="bebidas" class="category-btn font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-4 group">
+                            <i class="ph-bold ph-brandy text-2xl group-hover:scale-110 transition-transform"></i>
+                            <span class="hidden">Bebidas</span>
+                        </button>
+                        <button data-filter="aperitivos" class="category-btn font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-4 group">
+                            <i class="ph-bold ph-bowl-food text-2xl group-hover:scale-110 transition-transform"></i>
+                            <span class="hidden">Aperitivos</span>
+                        </button>
+                        <button data-filter="doces" class="category-btn font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-4 group">
+                            <i class="ph-bold ph-cookie text-2xl group-hover:scale-110 transition-transform"></i>
+                            <span class="hidden">Doces</span>
+                        </button>
+                    </div>
+                </aside>
+
+                <h2 id="category-title" class="text-3xl font-bold text-white mb-6">Destaques</h2>
+
+                <!-- Menu Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                    
+                    <!-- Item 1 -->
+                    <div class="card rounded-2xl overflow-hidden" data-category="lanches">
+                        <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=800&auto=format&fit=crop" alt="Hambúrguer com Cheddar" class="w-full h-64 object-cover">
+                        <div class="p-4">
+                            <div class="pb-3 border-b border-red-500/20">
+                                <h3 class="text-lg font-bold text-white">X-Bacon Artesanal</h3>
+                            </div>
+                            <div class="pt-3">
+                                <p class="text-neutral-300 text-sm mb-4 line-clamp-2">Pão brioche, hambúrguer de angus, queijo cheddar, bacon e maionese caseira.</p>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xl font-bold text-red-500">R$ 32,90</span>
+                                    <div class="flex items-center gap-2 bg-[#0c0a1a] rounded-full p-1 border border-white/10">
+                                        <button onclick="changeQuantity('X-Bacon Artesanal', -1)" class="w-8 h-8 rounded-full flex items-center justify-center text-red-500 hover:bg-white/10 transition-colors">
+                                            <i class="ph-bold ph-minus"></i>
+                                        </button>
+                                        <span class="item-qty text-white font-bold w-4 text-center" data-name="X-Bacon Artesanal">0</span>
+                                        <button onclick="addToCart('X-Bacon Artesanal', 32.90)" class="bg-red-600 hover:bg-red-700 text-white font-bold w-8 h-8 rounded-full flex items-center justify-center transition-colors shadow-lg shadow-red-600/20">
+                                            <i class="ph-bold ph-plus text-base"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Item 4 -->
+                    <div class="card rounded-2xl overflow-hidden" data-category="aperitivos">
+                        <img src="https://images.unsplash.com/photo-1576107232684-1279f390859f?q=80&w=800&auto=format&fit=crop" alt="Batata com Cheddar" class="w-full h-64 object-cover">
+                        <div class="p-4">
+                            <div class="pb-3 border-b border-red-500/20">
+                                <h3 class="text-lg font-bold text-white">Batata com Cheddar</h3>
+                            </div>
+                            <div class="pt-3">
+                                <p class="text-neutral-300 text-sm mb-4 line-clamp-2">Porção generosa de batatas fritas crocantes, cobertas com cheddar e bacon.</p>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xl font-bold text-red-500">R$ 22,50</span>
+                                    <div class="flex items-center gap-2 bg-[#0c0a1a] rounded-full p-1 border border-white/10">
+                                        <button onclick="changeQuantity('Batata com Cheddar', -1)" class="w-8 h-8 rounded-full flex items-center justify-center text-red-500 hover:bg-white/10 transition-colors">
+                                            <i class="ph-bold ph-minus"></i>
+                                        </button>
+                                        <span class="item-qty text-white font-bold w-4 text-center" data-name="Batata com Cheddar">0</span>
+                                        <button onclick="addToCart('Batata com Cheddar', 22.50)" class="bg-red-600 hover:bg-red-700 text-white font-bold w-8 h-8 rounded-full flex items-center justify-center transition-colors shadow-lg shadow-red-600/20">
+                                            <i class="ph-bold ph-plus text-base"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Item 5 -->
+                    <div class="card rounded-2xl overflow-hidden" data-category="doces">
+                        <img src="https://images.unsplash.com/photo-1564355808539-22fda35bed7e?q=80&w=800&auto=format&fit=crop" alt="Brownie com calda de caramelo" class="w-full h-64 object-cover">
+                        <div class="p-4">
+                            <div class="pb-3 border-b border-red-500/20">
+                                <h3 class="text-lg font-bold text-white">Brownie com Caramelo</h3>
+                            </div>
+                            <div class="pt-3">
+                                <p class="text-neutral-300 text-sm mb-4 line-clamp-2">Brownie de chocolate meio amargo com calda quente de caramelo e nozes.</p>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xl font-bold text-red-500">R$ 19,50</span>
+                                    <div class="flex items-center gap-2 bg-[#0c0a1a] rounded-full p-1 border border-white/10">
+                                        <button onclick="changeQuantity('Brownie com Caramelo', -1)" class="w-8 h-8 rounded-full flex items-center justify-center text-red-500 hover:bg-white/10 transition-colors">
+                                            <i class="ph-bold ph-minus"></i>
+                                        </button>
+                                        <span class="item-qty text-white font-bold w-4 text-center" data-name="Brownie com Caramelo">0</span>
+                                        <button onclick="addToCart('Brownie com Caramelo', 19.50)" class="bg-red-600 hover:bg-red-700 text-white font-bold w-8 h-8 rounded-full flex items-center justify-center transition-colors shadow-lg shadow-red-600/20">
+                                            <i class="ph-bold ph-plus text-base"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Item 6 -->
+                     
+                    <div class="card rounded-2xl overflow-hidden" data-category="bebidas">
+                        <img src="https://images.unsplash.com/photo-1563227812-0ea4c22e6cc8?q=80&w=800&auto=format&fit=crop" alt="Limonada Suíça" class="w-full h-64 object-cover">
+                        <div class="p-4">
+                            <div class="pb-3 border-b border-red-500/20">
+                                <h3 class="text-lg font-bold text-white">Limonada Suíça</h3>
+                            </div>
+                            <div class="pt-3">
+                                <p class="text-neutral-300 text-sm mb-4 line-clamp-2">Bebida refrescante feita com limão fresco, gelo e leite condensado.</p>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xl font-bold text-red-500">R$ 12,00</span>
+                                    <div class="flex items-center gap-2 bg-[#0c0a1a] rounded-full p-1 border border-white/10">
+                                        <button onclick="changeQuantity('Limonada Suíça', -1)" class="w-8 h-8 rounded-full flex items-center justify-center text-red-500 hover:bg-white/10 transition-colors">
+                                            <i class="ph-bold ph-minus"></i>
+                                        </button>
+                                        <span class="item-qty text-white font-bold w-4 text-center" data-name="Limonada Suíça">0</span>
+                                        <button onclick="addToCart('Limonada Suíça', 12.00)" class="bg-red-600 hover:bg-red-700 text-white font-bold w-8 h-8 rounded-full flex items-center justify-center transition-colors shadow-lg shadow-red-600/20">
+                                            <i class="ph-bold ph-plus text-base"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Barra de Carrinho Inferior -->
+    <div id="cart-bar" class="fixed top-0 left-0 w-full bg-[#0c0a1a] border-b border-red-500/30 p-4 z-40 transform -translate-y-full transition-transform duration-300 flex justify-between items-center shadow-[0_10px_40px_rgba(0,0,0,0.5)]">
+        <div class="flex items-center gap-4">
+            <div class="bg-red-600 w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-red-600/40 relative">
+                <span id="cart-bar-count">0</span>
+            </div>
+            <div class="flex flex-col">
+                <span class="text-neutral-400 text-xs uppercase font-bold tracking-wider">Total do Pedido</span>
+                <span id="cart-bar-total" class="text-xl font-bold text-white">R$ 0,00</span>
+            </div>
+        </div>
+        <button onclick="toggleCart()" class="bg-white text-red-600 hover:bg-neutral-200 font-bold py-3 px-6 rounded-xl transition-colors flex items-center gap-2 shadow-lg">
+            <span>Ver Carrinho</span>
+            <i class="ph-bold ph-shopping-cart"></i>
+        </button>
+    </div>
+
+    <!-- Modal do Carrinho -->
+    <div id="cart-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex justify-end">
+        <div class="w-full max-w-md bg-[#0c0a1a] h-full border-l border-white/10 flex flex-col shadow-2xl animate-slide-in">
+            <div class="p-6 border-b border-white/10 flex justify-between items-center bg-red-900/10">
+                <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+                    <i class="ph-bold ph-shopping-cart text-red-500"></i> Seu Pedido
+                </h2>
+                <button onclick="toggleCart()" class="text-neutral-400 hover:text-white transition-colors">
+                    <i class="ph-bold ph-x text-2xl"></i>
+                </button>
+            </div>
+            
+            <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-4">
+                <!-- Itens serão inseridos aqui via JS -->
+                <p class="text-neutral-500 text-center mt-10">Seu carrinho está vazio.</p>
+            </div>
+
+            <div class="p-6 border-t border-white/10 bg-[#16122c]">
+                <div class="mb-6">
+                    <h3 class="text-white font-bold mb-3 flex items-center gap-2 text-sm uppercase tracking-wider"><i class="ph-bold ph-user"></i> Dados para Retirada</h3>
+                    <input id="first-name-input" type="text" placeholder="Nome" class="w-full bg-white/5 border border-white/10 rounded-lg p-3 mb-2 text-white placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-red-500 transition-all">
+                    <input id="last-name-input" type="text" placeholder="Sobrenome" class="w-full bg-white/5 border border-white/10 rounded-lg p-3 mb-2 text-white placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-red-500 transition-all">
+                    <input id="grade-input" type="text" placeholder="Série (ex: 3º A)" class="w-full bg-white/5 border border-white/10 rounded-lg p-3 text-white placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-red-500 transition-all">
+                </div>
+
+                <div class="mb-6">
+                    <h3 class="text-white font-bold mb-3 flex items-center gap-2 text-sm uppercase tracking-wider"><i class="ph-bold ph-wallet"></i> Forma de Pagamento</h3>
+                    <div>
+                        <button onclick="selectPayment('pix')" id="payment-pix" class="payment-btn bg-white/5 border border-white/10 hover:border-red-500/50 text-neutral-400 hover:text-white py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition-all w-full sm:w-1/2">
+                            <i class="ph-bold ph-qr-code text-xl"></i>
+                            <span class="font-bold">Pagar com Pix</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center mb-6">
+                    <span class="text-neutral-300">Total</span>
+                    <span id="cart-total" class="text-2xl font-bold text-red-500">R$ 0,00</span>
+                </div>
+                <button onclick="finalizeOrder()" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-4 rounded-xl transition-all shadow-lg shadow-red-900/20 hover:shadow-red-900/40">
+                    Finalizar Pedido
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Registro do Service Worker para PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(registration => {
+                        console.log('PWA ServiceWorker registrado com sucesso:', registration.scope);
+                    })
+                    .catch(error => {
+                        console.log('Falha ao registrar o PWA ServiceWorker:', error);
+                    });
+            });
+        }
+
+        // Lógica do Filtro
+        document.addEventListener('DOMContentLoaded', () => {
+            const categoryButtons = document.querySelectorAll('.category-btn');
+            const menuItems = document.querySelectorAll('.card[data-category]');
+            const categoryTitle = document.getElementById('category-title');
+
+            categoryButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    // Remove a classe 'active' do botão atualmente ativo
+                    document.querySelector('.category-btn.active').classList.remove('active');
+                    // Adiciona a classe 'active' ao botão clicado
+                    button.classList.add('active');
+
+                    const filter = button.dataset.filter;
+                    const categoryName = button.querySelector('span').textContent;
+
+                    // Atualiza o título da seção
+                    categoryTitle.textContent = categoryName;
+
+                    menuItems.forEach(item => {
+                        if (filter === 'all' || item.dataset.category === filter) {
+                            item.classList.remove('hidden');
+                        } else {
+                            item.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+        });
+
+        // Lógica do Carrinho
+        let cart = [];
+        let selectedPayment = null;
+
+        function addToCart(name, price) {
+            const existingItem = cart.find(item => item.name === name);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ name, price, quantity: 1 });
+            }
+            
+            updateCartModal();
+            
+            // Feedback visual rápido (opcional)
+            const btn = event.currentTarget;
+            const originalContent = btn.innerHTML;
+            btn.innerHTML = '<i class="ph-bold ph-check"></i>';
+            btn.classList.add('bg-green-600', 'hover:bg-green-700');
+            btn.classList.remove('bg-red-600', 'hover:bg-red-700');
+            
+            setTimeout(() => {
+                btn.innerHTML = originalContent;
+                btn.classList.remove('bg-green-600', 'hover:bg-green-700');
+                btn.classList.add('bg-red-600', 'hover:bg-red-700');
+            }, 1000);
+        }
+
+        function updateCartModal() {
+            const cartItemsContainer = document.getElementById('cart-items');
+            const cartTotalElement = document.getElementById('cart-total');
+            const cartBar = document.getElementById('cart-bar');
+            const cartBarTotal = document.getElementById('cart-bar-total');
+            const cartBarCount = document.getElementById('cart-bar-count');
+            
+            cartItemsContainer.innerHTML = '';
+            let total = 0;
+            let count = 0;
+
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = '<p class="text-neutral-500 text-center mt-10">Seu carrinho está vazio.</p>';
+            } else {
+                cart.forEach(item => {
+                    total += item.price * item.quantity;
+                    count += item.quantity;
+                    
+                    const itemElement = document.createElement('div');
+                    itemElement.className = 'flex justify-between items-center bg-white/5 p-4 rounded-xl border border-white/5';
+                    itemElement.innerHTML = `
+                        <div class="flex-1">
+                            <h4 class="font-bold text-white">${item.name}</h4>
+                            <p class="text-sm text-neutral-400">R$ ${item.price.toFixed(2).replace('.', ',')}</p>
+                        </div>
+                        <div class="flex flex-col items-end gap-2">
+                            <span class="font-bold text-red-400">R$ ${(item.price * item.quantity).toFixed(2).replace('.', ',')}</span>
+                            <div class="flex items-center gap-3 bg-[#0c0a1a] rounded-lg p-1 border border-white/10">
+                                <button onclick="changeQuantity('${item.name}', -1)" class="w-6 h-6 flex items-center justify-center text-red-500 hover:bg-white/10 rounded transition-colors">
+                                    <i class="ph-bold ph-minus"></i>
+                                </button>
+                                <span class="text-sm font-bold w-4 text-center">${item.quantity}</span>
+                                <button onclick="changeQuantity('${item.name}', 1)" class="w-6 h-6 flex items-center justify-center text-green-500 hover:bg-white/10 rounded transition-colors">
+                                    <i class="ph-bold ph-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    cartItemsContainer.appendChild(itemElement);
+                });
+            }
+
+            const formattedTotal = `R$ ${total.toFixed(2).replace('.', ',')}`;
+            cartTotalElement.textContent = formattedTotal;
+            cartBarTotal.textContent = formattedTotal;
+            cartBarCount.textContent = count;
+
+            if (count > 0) {
+                cartBar.classList.remove('-translate-y-full');
+            } else {
+                cartBar.classList.add('-translate-y-full');
+            }
+            
+            updateCardQuantities();
+        }
+
+        function changeQuantity(name, change) {
+            const itemIndex = cart.findIndex(item => item.name === name);
+            if (itemIndex > -1) {
+                cart[itemIndex].quantity += change;
+                if (cart[itemIndex].quantity <= 0) {
+                    cart.splice(itemIndex, 1);
+                }
+                updateCartModal();
+            }
+        }
+
+        function updateCardQuantities() {
+             const qtyElements = document.querySelectorAll('.item-qty');
+             qtyElements.forEach(el => el.textContent = '0');
+             
+             cart.forEach(item => {
+                 const el = document.querySelector(`.item-qty[data-name="${item.name}"]`);
+                 if (el) el.textContent = item.quantity;
+             });
+        }
+
+        function selectPayment(method) {
+            selectedPayment = method;
+            
+            // Reseta todos os botões
+            document.querySelectorAll('.payment-btn').forEach(btn => {
+                btn.classList.remove('bg-red-600', 'text-white', 'border-red-600', 'shadow-lg', 'shadow-red-900/40');
+                btn.classList.add('bg-white/5', 'text-neutral-400', 'border-white/10');
+            });
+            
+            // Destaca o selecionado
+            const selectedBtn = document.getElementById(`payment-${method}`);
+            selectedBtn.classList.remove('bg-white/5', 'text-neutral-400', 'border-white/10');
+            selectedBtn.classList.add('bg-red-600', 'text-white', 'border-red-600', 'shadow-lg', 'shadow-red-900/40');
+        }
+
+        function finalizeOrder() {
+            const firstName = document.getElementById('first-name-input').value.trim();
+            const lastName = document.getElementById('last-name-input').value.trim();
+            const grade = document.getElementById('grade-input').value.trim();
+
+            if (cart.length === 0) {
+                alert("Seu carrinho está vazio!");
+                return;
+            }
+
+            if (!firstName || !lastName || !grade) {
+                alert("Por favor, preencha Nome, Sobrenome e Série para a retirada.");
+                return;
+            }
+
+            // Verifica se já existe um pedido para este aluno (no armazenamento local)
+            const userKey = `${firstName.toLowerCase()}-${lastName.toLowerCase()}-${grade.toLowerCase()}`;
+            const previousOrders = JSON.parse(localStorage.getItem('cyberfood_orders') || '[]');
+
+            if (previousOrders.includes(userKey)) {
+                alert("Erro: Já existe um pedido registrado para este aluno(a) com esta série. Não é possível realizar pedidos duplicados.");
+                return;
+            }
+
+            if (!selectedPayment) {
+                alert("Por favor, selecione uma forma de pagamento.");
+                return;
+            }
+
+            let total = 0;
+            cart.forEach(item => {
+                total += item.price * item.quantity;
+            });
+
+            const paymentMethodText = selectedPayment.charAt(0).toUpperCase() + selectedPayment.slice(1);
+
+            // Salva a chave do usuário para evitar duplicidade
+            previousOrders.push(userKey);
+            localStorage.setItem('cyberfood_orders', JSON.stringify(previousOrders));
+
+            // Limpa o carrinho e os campos
+            cart = [];
+            updateCartModal();
+            document.getElementById('first-name-input').value = '';
+            document.getElementById('last-name-input').value = '';
+            document.getElementById('grade-input').value = '';
+            selectPayment(null); // Reseta a seleção visual de pagamento
+            selectedPayment = null;
+            
+            // Fecha o modal e avisa o usuário
+            toggleCart();
+            alert("Pedido enviado com sucesso! Aguarde ser chamado pelo nome.");
+        }
+
+        function toggleCart() {
+            const modal = document.getElementById('cart-modal');
+            modal.classList.toggle('hidden');
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,8 @@
+# Arquivos de Sistema Operacional
+.DS_Store
+Thumbs.db
+
+# Arquivos de Editor/IDE
+.vscode/
+.idea/
+*.log
