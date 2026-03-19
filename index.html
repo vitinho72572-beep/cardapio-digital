@@ -72,6 +72,13 @@
             -ms-overflow-style: none;  /* IE and Edge */
             scrollbar-width: none;  /* Firefox */
         }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up {
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
     </style>
 </head>
 <body class="text-neutral-200 min-h-screen p-0 pb-32">
@@ -81,7 +88,7 @@
         <main class="flex-1 p-4 sm:p-8">
             <div class="max-w-7xl mx-auto">
                 <!-- Header -->
-                <div class="welcome-card rounded-3xl p-8 relative overflow-hidden mb-6 z-10">
+                <div class="welcome-card rounded-3xl p-8 relative overflow-hidden mb-6 z-10 animate-fade-in-up">
                     <div class="welcome-content relative z-10">
                         <h1 class="text-4xl lg:text-5xl font-extrabold text-white">Bem-vindo, Vitor!</h1>
                         <p class="text-neutral-300 mt-2 max-w-sm">O futuro da gastronomia está aqui. Explore nosso cardápio e encontre seu novo prato favorito.</p>
@@ -97,7 +104,7 @@
                     <div class="flex flex-nowrap gap-3 px-4 justify-center overflow-x-auto no-scrollbar">
                         <button data-filter="all" class="category-btn active font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-4 group">
                             <i class="ph-bold ph-sparkle text-2xl group-hover:scale-110 transition-transform"></i>
-                            <span class="hidden">Destaques</span>
+                            <span class="hidden">Mais Pedidos</span>
                         </button>
                         <button data-filter="lanches" class="category-btn font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-4 group">
                             <i class="ph-bold ph-hamburger text-2xl group-hover:scale-110 transition-transform"></i>
@@ -118,7 +125,7 @@
                     </div>
                 </aside>
 
-                <h2 id="category-title" class="text-3xl font-bold text-white mb-6">Destaques</h2>
+                <h2 id="category-title" class="text-3xl font-bold text-white mb-6">Mais Pedidos</h2>
 
                 <!-- Menu Grid -->
                 <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
@@ -216,6 +223,56 @@
                                         </button>
                                         <span class="item-qty text-white font-bold w-4 text-center" data-name="Limonada Suíça">0</span>
                                         <button onclick="addToCart('Limonada Suíça', 12.00)" class="bg-red-600 hover:bg-red-700 text-white font-bold w-8 h-8 rounded-full flex items-center justify-center transition-colors shadow-lg shadow-red-600/20">
+                                            <i class="ph-bold ph-plus text-base"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Item 7 -->
+                    <div class="card rounded-2xl overflow-hidden" data-category="doces">
+                        <img src="https://images.unsplash.com/photo-1558961363-fa8fdf82db35?q=80&w=800&auto=format&fit=crop" alt="Pão de Mel com Nutella" class="w-full h-64 object-cover">
+                        <div class="p-4">
+                            <div class="pb-3 border-b border-red-500/20">
+                                <h3 class="text-lg font-bold text-white">Pão de Mel com Nutella</h3>
+                            </div>
+                            <div class="pt-3">
+                                <p class="text-neutral-300 text-sm mb-4 line-clamp-2">Massa macia com especiarias, recheio cremoso de Nutella e cobertura de chocolate.</p>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xl font-bold text-red-500">R$ 12,00</span>
+                                    <div class="flex items-center gap-2 bg-[#0c0a1a] rounded-full p-1 border border-white/10">
+                                        <button onclick="changeQuantity('Pão de Mel com Nutella', -1)" class="w-8 h-8 rounded-full flex items-center justify-center text-red-500 hover:bg-white/10 transition-colors">
+                                            <i class="ph-bold ph-minus"></i>
+                                        </button>
+                                        <span class="item-qty text-white font-bold w-4 text-center" data-name="Pão de Mel com Nutella">0</span>
+                                        <button onclick="addToCart('Pão de Mel com Nutella', 12.00)" class="bg-red-600 hover:bg-red-700 text-white font-bold w-8 h-8 rounded-full flex items-center justify-center transition-colors shadow-lg shadow-red-600/20">
+                                            <i class="ph-bold ph-plus text-base"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Item 8 -->
+                    <div class="card rounded-2xl overflow-hidden" data-category="doces">
+                        <img src="https://images.unsplash.com/photo-1614707267537-b85aaf00c4b7?q=80&w=800&auto=format&fit=crop" alt="Pão de Mel Doce de Leite" class="w-full h-64 object-cover">
+                        <div class="p-4">
+                            <div class="pb-3 border-b border-red-500/20">
+                                <h3 class="text-lg font-bold text-white">Pão de Mel Doce de Leite</h3>
+                            </div>
+                            <div class="pt-3">
+                                <p class="text-neutral-300 text-sm mb-4 line-clamp-2">Tradicional pão de mel com recheio de doce de leite caseiro e banho de chocolate.</p>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xl font-bold text-red-500">R$ 10,00</span>
+                                    <div class="flex items-center gap-2 bg-[#0c0a1a] rounded-full p-1 border border-white/10">
+                                        <button onclick="changeQuantity('Pão de Mel Doce de Leite', -1)" class="w-8 h-8 rounded-full flex items-center justify-center text-red-500 hover:bg-white/10 transition-colors">
+                                            <i class="ph-bold ph-minus"></i>
+                                        </button>
+                                        <span class="item-qty text-white font-bold w-4 text-center" data-name="Pão de Mel Doce de Leite">0</span>
+                                        <button onclick="addToCart('Pão de Mel Doce de Leite', 10.00)" class="bg-red-600 hover:bg-red-700 text-white font-bold w-8 h-8 rounded-full flex items-center justify-center transition-colors shadow-lg shadow-red-600/20">
                                             <i class="ph-bold ph-plus text-base"></i>
                                         </button>
                                     </div>
